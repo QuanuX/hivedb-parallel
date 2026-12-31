@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <hivedb/write_plugin.h>
 #include <dlfcn.h>
-int main(int argc, char **argv) {
-  if (argc != 2) return 1;
-  void *module = dlopen(argv[1], RTLD_LOCAL | RTLD_NOW);
+int main(int argc, char **) {
+  static_assert(HIVEDB_INSTALLED_MODULE[0] == '/', "Expected an absolute installed module path");
+  if (argc != 1) return 1;
+  void *module = dlopen(HIVEDB_INSTALLED_MODULE, RTLD_LOCAL | RTLD_NOW);
   if (!module) return 2;
   const auto query = reinterpret_cast<hivedb_write_entry_v1>(
       dlsym(module, "hivedb_write_query_v1"));
